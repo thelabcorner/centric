@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.thelabcorner'
-version = '1.0.0'
+version = '1.0.1'
 
 repositories {
     mavenCentral()
@@ -63,3 +63,7 @@ publishing {
         }
     }
 }
+
+// JitPack renames the version, which corrupts Gradle module metadata (every variant ends up
+// pointing at the main jar). The POM alone resolves the jar and its sources correctly.
+tasks.withType(GenerateModuleMetadata).configureEach { enabled = false }

@@ -34,11 +34,12 @@ as `/tellraw`, MiniMessage or Java.
 
 ## Install
 
-Java 17+, and Adventure 4.17 or newer (bundled with Paper). CI runs the library on Adventure 4 and 5.
+Java 17+ and Adventure 4.17 or newer. Paper and Velocity bundle it, so centric does not pull it in;
+elsewhere, add `net.kyori:adventure-api` yourself. CI runs the library on Adventure 4 and 5.
 
 ```kotlin
 repositories { maven("https://jitpack.io") }
-dependencies { implementation("com.github.thelabcorner:centric:v1.0.0") }
+dependencies { implementation("com.github.thelabcorner:centric:v1.0.1") }
 ```
 
 ```xml
@@ -46,7 +47,7 @@ dependencies { implementation("com.github.thelabcorner:centric:v1.0.0") }
 <dependency>
   <groupId>com.github.thelabcorner</groupId>
   <artifactId>centric</artifactId>
-  <version>v1.0.0</version>
+  <version>v1.0.1</version>
 </dependency>
 ```
 
