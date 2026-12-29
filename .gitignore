@@ -1,0 +1,6 @@
+build/
+.gradle/
+node_modules/
+web/dist/
+.idea/
+*.iml

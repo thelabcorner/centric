@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>centric — pixel-exact Minecraft chat centering</title>
+  <meta name="description" content="Centre Minecraft: Java Edition chat lines to the pixel, without a resource pack. Live playground, tellraw and Java export.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%235a00ff'/%3E%3Cpath d='M7 2h2v12H7zM3 5h10v2H3zM5 9h6v2H5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>cent<span>ric</span></h1>
+      <p>Pixel-exact centering for Minecraft: Java Edition chat. No resource pack.</p>
+    </div>
+    <nav>
+      <button id="share" type="button">Copy share link</button>
+      <a class="button primary" href="https://github.com/thelabcorner/centric">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card preview" aria-labelledby="h-preview">
+      <div class="bar">
+        <h2 id="h-preview">Preview</h2>
+        <div class="segmented" id="mode" role="radiogroup" aria-label="Centering method">
+          <button type="button" role="radio" data-mode="centric">centric</button>
+          <button type="button" role="radio" data-mode="classic">154 method</button>
+          <button type="button" role="radio" data-mode="none">unpadded</button>
+        </div>
+        <label class="check"><input type="checkbox" id="guides" checked> Guides</label>
+        <label class="check"><input type="checkbox" id="pads" checked> Show padding</label>
+      </div>
+      <div class="stage" id="stage"><canvas id="chat" role="img" aria-label="Minecraft chat preview"></canvas></div>
+      <div class="status">
+        <span id="status" role="status">Loading glyphs…</span>
+        <button type="button" id="full-jar" hidden>Download the client jar from Mojang (about 30 MB)</button>
+        <span class="legend"><i class="space"></i>4px space <i class="pixel"></i>1px joiner <i class="target"></i>target</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-message">
+      <div class="bar"><h2 id="h-message">Message</h2><div class="chips" id="presets"></div></div>
+      <div class="toolbar" id="toolbar" aria-label="Formatting"></div>
+      <textarea id="input" spellcheck="false" rows="8" aria-label="Message in MiniMessage or legacy codes"></textarea>
+      <p class="hint">MiniMessage tags and legacy <code>&amp;</code> codes. A new line is a new chat line.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-settings">
+      <div class="bar"><h2 id="h-settings">Layout</h2></div>
+      <label class="slider">Target <output id="target-out"></output>
+        <input type="range" id="target" min="40" max="240" step="1">
+        <small>Where the server centres. 160 is the middle of the default chat.</small>
+      </label>
+      <label class="slider">Server assumes chat width <output id="width-out"></output>
+        <input type="range" id="width" min="120" max="320" step="1">
+      </label>
+      <label class="slider">This player’s chat width <output id="viewer-out"></output>
+        <input type="range" id="viewer" min="40" max="320" step="1">
+        <small>A client setting the server cannot read. Drag it to see what happens.</small>
+      </label>
+    </section>
+
+    <section class="card wide" aria-labelledby="h-lines">
+      <div class="bar"><h2 id="h-lines">Line by line</h2><span id="summary" class="summary"></span></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Line</th><th class="num">Width</th><th class="num">Padding</th><th>Built from</th><th class="off">Off centre</th></tr></thead>
+        <tbody id="lines"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card wide" aria-labelledby="h-export">
+      <div class="bar">
+        <h2 id="h-export">Use it</h2>
+        <div class="segmented" id="format" role="radiogroup" aria-label="Export format">
+          <button type="button" role="radio" data-format="tellraw">/tellraw</button>
+          <button type="button" role="radio" data-format="mini">MiniMessage</button>
+          <button type="button" role="radio" data-format="java">Java</button>
+        </div>
+        <button type="button" class="button primary" id="copy">Copy</button>
+      </div>
+      <pre id="export" tabindex="0"></pre>
+      <p class="hint" id="export-note"></p>
+    </section>
+
+    <section class="card wide" aria-labelledby="h-how">
+      <div class="bar"><h2 id="h-how">How it reaches a single pixel</h2></div>
+      <p>A space is 4px wide. A zero-width non-joiner (U+200C) is 0px, but Minecraft widens every bold glyph, so a bold one is exactly 1px.
+      Any padding is <code>⌊n / 4⌋</code> spaces plus <code>n mod 4</code> joiners. Check it in your own client: the second bar must line up in both lines.</p>
+      <div class="commands" id="calibrate"></div>
+      <p class="hint">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Bitmap glyphs are loaded from Mojang’s servers and are not redistributed; symbol glyphs are <a href="UNIFONT-LICENSE.txt">GNU Unifont</a>.</p>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
