@@ -1,0 +1,228 @@
+[
+ {
+  "input": "Hi %player_name%!",
+  "values": {
+   "%player_name%": "Alexandria"
+  },
+  "runs": [
+   {
+    "text": "Hi %player_name%!",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 67,
+    "padding": 127,
+    "text": "Hi Alexandria!"
+   }
+  ]
+ },
+ {
+  "input": "%rank%Alex",
+  "values": {
+   "%rank%": "&c&l[VIP] "
+  },
+  "runs": [
+   {
+    "text": "%rank%Alex",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 59,
+    "padding": 131,
+    "text": "[VIP] Alex"
+   }
+  ]
+ },
+ {
+  "input": "%rank% <white>Alex",
+  "values": {
+   "%rank%": "&lAdmin"
+  },
+  "runs": [
+   {
+    "text": "%rank% Alex",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 61,
+    "padding": 130,
+    "text": "Admin Alex"
+   }
+  ]
+ },
+ {
+  "input": "<bold>bold %v% bold",
+  "values": {
+   "%v%": "&cthin"
+  },
+  "runs": [
+   {
+    "text": "bold %v% bold",
+    "bold": true,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 73,
+    "padding": 124,
+    "text": "bold thin bold"
+   }
+  ]
+ },
+ {
+  "input": "<bold>%v% after",
+  "values": {
+   "%v%": "x&ry"
+  },
+  "runs": [
+   {
+    "text": "%v% after",
+    "bold": true,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 51,
+    "padding": 135,
+    "text": "xy after"
+   }
+  ]
+ },
+ {
+  "input": "50% off, 20% more %server_tps%",
+  "values": {},
+  "runs": [
+   {
+    "text": "50% off, 20% more %server_tps%",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 164,
+    "padding": 79,
+    "text": "50% off, 20% more %server_tps%"
+   }
+  ]
+ },
+ {
+  "input": "%motd%",
+  "values": {
+   "%motd%": "first\n  second line  "
+  },
+  "runs": [
+   {
+    "text": "%motd%",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 23,
+    "padding": 149,
+    "text": "first"
+   },
+   {
+    "width": 57,
+    "padding": 132,
+    "text": "second line"
+   }
+  ]
+ },
+ {
+  "input": "{coins} and %a_b c%",
+  "values": {
+   "{coins}": "§x§f§f§8§8§0§01,250",
+   "%a_b c%": "Tom & Jerry &"
+  },
+  "runs": [
+   {
+    "text": "{coins} and %a_b c%",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 124,
+    "padding": 99,
+    "text": "1,250 and Tom & Jerry &"
+   }
+  ]
+ },
+ {
+  "input": "<gradient:#000000:#ffffff>%g%</gradient>",
+  "values": {
+   "%g%": "a much longer value"
+  },
+  "runs": [
+   {
+    "text": "%g%",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 102,
+    "padding": 110,
+    "text": "a much longer value"
+   }
+  ]
+ },
+ {
+  "input": "%empty%<st>    </st>%empty%",
+  "values": {
+   "%empty%": ""
+  },
+  "runs": [
+   {
+    "text": "%empty%",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   },
+   {
+    "text": "    ",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": true
+   },
+   {
+    "text": "%empty%",
+    "bold": false,
+    "underlined": false,
+    "strikethrough": false
+   }
+  ],
+  "lines": [
+   {
+    "width": 16,
+    "padding": 152,
+    "text": "    "
+   }
+  ]
+ }
+]

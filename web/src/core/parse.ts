@@ -88,6 +88,20 @@ export function parse(src: string): Char[] {
       i += 2;
       continue;
     }
+    if (c === '§') {
+      // The client's own reading: §x§r§r§g§g§b§b is one hex colour, unknown codes vanish with their §.
+      const spigot = /^§x((?:§[0-9a-f]){6})/i.exec(src.slice(i));
+      if (spigot) {
+        stack.push({ name: 'legacy', patch: { ...NO_DECORATION, color: '#' + spigot[1].replace(/§/g, '').toLowerCase() } });
+        i += 14;
+        continue;
+      }
+      const next = src[i + 1]?.toLowerCase();
+      if (next === undefined || !(LEGACY_COLORS.includes(next) || next in LEGACY_DECORATIONS || next === 'r')) {
+        i += 2;
+        continue;
+      }
+    }
     if (c === '&' || c === '§') {
       const hex = /^#[0-9a-f]{6}/i.exec(src.slice(i + 1));
       const code = src[i + 1]?.toLowerCase() ?? '';

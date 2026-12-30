@@ -1,7 +1,8 @@
 import { javaSnippet, miniMessage, tellraw } from '../core/export.ts';
 import { layout, type Line, type Mode } from '../core/layout.ts';
 import { Metrics } from '../core/metrics.ts';
-import { COLORS } from '../core/parse.ts';
+import { COLORS, parse } from '../core/parse.ts';
+import { find } from '../core/placeholders.ts';
 import { Glyphs, inflate } from './glyphs.ts';
 import { draw } from './preview.ts';
 
@@ -9,6 +10,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const input = $<HTMLTextAreaElement>('input');
 
 const PRESETS: Record<string, string> = {
+  Placeholders: '<gray>Welcome back, %player_name%<gray>!\n%vault_rank% <white>%player_name%\n<gradient:#5a00ff:#ff55ff>You have {coins} coins</gradient>',
   Welcome: '<dark_gray>[<green>+</green>] <gray>Alex <green>joined for the first time!\n\n<light_purple><bold>WELCOME TO THE SERVER</bold>\n<dark_gray><st>                                        </st>\n<aqua>Players: <light_purple>12<dark_gray>/<light_purple>50 <dark_gray>┃ <aqua>Paper <yellow>1.21.4\n<aqua>Server IP: <yellow>play.example.net\n<dark_gray><st>                                        </st>',
   Narrow: 'iiiiiiiiiiiiiiiiiiiiiiiiii\nWWWWWWWWWWWWWWWWWWWWWWWWWW\nlittle tilted letters fill it\nMINIMUM MOMENTUM',
   Bold: '<bold>✦ IMPORTANT NOTICE ✦</bold>\n<yellow><i>Change this in your configuration file</i>\n&lLegacy bold &rand plain',
@@ -23,8 +25,9 @@ interface State {
   width: number;
   viewer: number;
   format: 'tellraw' | 'mini' | 'java';
+  values: Record<string, string>;
 }
-const state: State = { text: PRESETS.Welcome, mode: 'centric', target: 160, width: 320, viewer: 320, format: 'tellraw' };
+const state: State = { text: PRESETS.Welcome, mode: 'centric', target: 160, width: 320, viewer: 320, format: 'tellraw', values: { '%player_name%': 'Alex', '%vault_rank%': '&6&l[VIP]', '{coins}': '1,250' } };
 
 const encode = (s: State) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function restore() {
@@ -33,6 +36,8 @@ function restore() {
     const saved = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
     if (typeof saved.text === 'string') state.text = saved.text.slice(0, 4000);
     for (const key of ['target', 'width', 'viewer'] as const) if (Number.isFinite(saved[key])) state[key] = Math.max(40, Math.min(320, saved[key]));
+    if (saved.values && typeof saved.values === 'object')
+      for (const [k, v] of Object.entries(saved.values).slice(0, 40)) if (typeof v === 'string') state.values[k] = v.slice(0, 200);
     if (['centric', 'classic', 'none'].includes(saved.mode)) state.mode = saved.mode;
     if (['tellraw', 'mini', 'java'].includes(saved.format)) state.format = saved.format;
   } catch {
@@ -66,8 +71,33 @@ async function start() {
   const glyphs = new Glyphs(data);
   let lines: Line[] = [];
 
+  let shown = '';
+  let placeholders: string[] = [];
+  /** One input per placeholder in the message; rebuilt only when the set changes, so typing keeps focus. */
+  function placeholderInputs() {
+    placeholders = find(parse(state.text));
+    const key = JSON.stringify(placeholders);
+    if (key === shown) return;
+    shown = key;
+    $('values').hidden = !placeholders.length;
+    $('value-rows').replaceChildren(
+      ...placeholders.map((name) => {
+        const row = document.createElement('label');
+        const field = Object.assign(document.createElement('input'), { type: 'text', value: state.values[name] ?? '', placeholder: 'unresolved', spellcheck: false });
+        field.addEventListener('input', () => {
+          if (field.value) state.values[name] = field.value;
+          else delete state.values[name];
+          render();
+        });
+        row.append(Object.assign(document.createElement('code'), { textContent: name }), field);
+        return row;
+      }),
+    );
+  }
+
   function render() {
-    lines = layout(state.text, metrics, { target: state.target, chatWidth: state.width, mode: state.mode });
+    placeholderInputs();
+    lines = layout(state.text, metrics, { target: state.target, chatWidth: state.width, mode: state.mode, values: state.values });
     draw($<HTMLCanvasElement>('chat'), $('stage').clientWidth, lines, metrics, glyphs, {
       target: state.target,
       viewer: state.viewer,
@@ -109,7 +139,7 @@ async function start() {
   }
 
   function exportView() {
-    const value = state.format === 'tellraw' ? tellraw(lines) : state.format === 'mini' ? miniMessage(lines) : javaSnippet(state.text.replace(/\n/g, '<newline>'), state.target, state.width);
+    const value = state.format === 'tellraw' ? tellraw(lines) : state.format === 'mini' ? miniMessage(lines) : javaSnippet(state.text.replace(/\n/g, '<newline>'), state.target, state.width, placeholders);
     $('export').textContent = value;
     $('export-note').textContent =
       state.format === 'tellraw'
@@ -180,7 +210,7 @@ async function start() {
     $('calibrate').append(row);
   }
   new ResizeObserver(render).observe($('stage'));
-  window.addEventListener('hashchange', () => (restore(), (input.value = state.text), render()));
+  window.addEventListener('hashchange', () => (restore(), (input.value = state.text), (shown = ''), render()));
   render();
 
   async function textures(wholeJar: boolean) {

@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://thelabcorner.github.io/centric/"><strong>Open the playground →</strong></a>
   &nbsp;·&nbsp; <a href="#install">Install</a>
+  &nbsp;·&nbsp; <a href="docs/placeholders.md">Placeholders</a>
   &nbsp;·&nbsp; <a href="docs/how-it-works.md">How it works</a>
 </p>
 
@@ -28,7 +29,7 @@ most (the unavoidable half of an odd width).
 
 [![The playground preview](assets/preview.png)](https://thelabcorner.github.io/centric/)
 
-Type MiniMessage or `&` codes and see the chat as the client draws it, with every padding pixel visible.
+Type MiniMessage or `&` codes, fill in sample placeholder values, and see the chat as the client draws it, with every padding pixel visible.
 Compare against the common `CENTER_PX = 154` method, try a player's narrower chat, then copy the result
 as `/tellraw`, MiniMessage or Java.
 
@@ -39,7 +40,7 @@ elsewhere, add `net.kyori:adventure-api` yourself. CI runs the library on Advent
 
 ```kotlin
 repositories { maven("https://jitpack.io") }
-dependencies { implementation("com.github.thelabcorner:centric:v1.0.1") }
+dependencies { implementation("com.github.thelabcorner:centric:v1.1.0") }
 ```
 
 ```xml
@@ -47,7 +48,7 @@ dependencies { implementation("com.github.thelabcorner:centric:v1.0.1") }
 <dependency>
   <groupId>com.github.thelabcorner</groupId>
   <artifactId>centric</artifactId>
-  <version>v1.0.1</version>
+  <version>v1.1.0</version>
 </dependency>
 ```
 
@@ -61,7 +62,21 @@ Component message = MiniMessage.miniMessage().deserialize("<gold>Welcome, <white
 player.sendMessage(Centric.center(message));
 ```
 
-Resolve placeholders **before** centering: the width has to be that of the final text.
+### Placeholders
+
+Hand them to centric so the *values* are measured, once per viewer:
+
+```java
+Placeholders papi = Placeholders.text(Placeholders.PERCENT,
+        match -> PlaceholderAPI.setPlaceholders(viewer, match));
+viewer.sendMessage(Centric.center(template, papi));
+```
+
+Values are never parsed as markup; their colour codes are honoured; placeholders split by gradients or
+sitting in hover and click text are found. Details, MiniMessage, `§` codes, translations and resource-pack
+glyphs: **[docs/placeholders.md](docs/placeholders.md)**.
+
+### Options
 
 ```java
 Centric centric = Centric.builder()
@@ -74,6 +89,8 @@ centric.apply(message);                      // pad every line
 List<Line> lines = centric.measure(message); // width, padding and offset per line
 Component gap = Centric.padding(13);         // exactly 13 invisible pixels
 FontMetrics.advance('W', false);             // one glyph's advance
+
+// Also: .glyphWidths(...) for resource packs, .renderClientContent(...) for translations
 ```
 
 Colours, decorations, hover and click events survive. Multi-line components are centred line by line.
@@ -86,8 +103,9 @@ A server cannot see these, so no server-side method can account for them:
 - **Force Unicode Font**, and resource packs that replace the font
 - **Bedrock** players (Geyser), whose client lays text out differently
 
-Components only the client can resolve (translations, key binds, scores, selectors) are returned
-unchanged rather than guessed at. Text in a custom font is measured with the default font's widths.
+Lines with client-resolved content (translations, key binds, scores, selectors) are left unpadded, and
+resource-pack glyphs are measured as default-font ones, unless you
+[tell centric what they are](docs/placeholders.md#client-resolved-components).
 
 ## Development
 

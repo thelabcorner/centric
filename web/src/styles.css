@@ -41,6 +41,11 @@ canvas { image-rendering: pixelated; flex: none; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 .toolbar .swatch { width: 24px; height: 24px; padding: 0; border-radius: 6px; }
 textarea { width: 100%; resize: vertical; background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: 13px/1.6 var(--mono); white-space: pre; }
+.values { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.values h3 { margin: 0 0 8px; font-size: 12px; }
+.values label { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; align-items: center; margin-bottom: 6px; }
+.values code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.values input { width: 100%; min-width: 0; background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font: 12px var(--mono); }
 .hint { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
 code { font-family: var(--mono); font-size: .92em; background: var(--ground); border-radius: 4px; padding: 1px 4px; }
 .slider { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin-bottom: 18px; font-weight: 500; }

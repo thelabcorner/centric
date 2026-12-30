@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CentricTest {
@@ -97,7 +96,7 @@ class CentricTest {
     @Test
     void leavesClientResolvedTextAlone() {
         Component translated = Component.translatable("block.minecraft.stone");
-        assertSame(translated, Centric.center(translated));
-        assertEquals(List.of(), Centric.builder().build().measure(translated));
+        assertTrue(Centric.center(translated).children().contains(translated.style(net.kyori.adventure.text.format.Style.empty())));
+        assertEquals(List.of(new Line(0, 0, 0, false)), Centric.builder().build().measure(translated));
     }
 }

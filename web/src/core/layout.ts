@@ -1,11 +1,14 @@
 import type { Metrics } from './metrics.ts';
 import { parse, type Char, type Style } from './parse.ts';
+import { substitute } from './placeholders.ts';
 
 export type Mode = 'centric' | 'classic' | 'none';
 export interface Options {
   target: number;
   chatWidth: number;
   mode: Mode;
+  /** Sample values, keyed by the whole placeholder. */
+  values?: Record<string, string>;
 }
 export interface Line {
   /** The visible content, without padding. */
@@ -20,7 +23,7 @@ export interface Line {
 }
 
 const decorated = (s: Style) => s.underlined || s.strikethrough;
-const blank = (c: Char) => c.ch === ' ' && !decorated(c.style);
+const blank = (c: Char) => (c.ch === ' ' || c.ch === '\u200C') && !decorated(c.style);
 export const widthOf = (m: Metrics, chars: Char[]) => chars.reduce((w, c) => w + m.advance(c.ch.codePointAt(0)!, c.style.bold), 0);
 
 export function splitLines(chars: Char[]): Char[][] {
@@ -41,7 +44,7 @@ function trim(line: Char[]) {
 const CLASSIC: Record<string, number> = { ' ': 4, '!': 1, '"': 3, "'": 1, '(': 4, ')': 4, ',': 1, '.': 1, ':': 1, ';': 1, '<': 4, '>': 4, '[': 3, ']': 3, '`': 2, '{': 3, '|': 1, '}': 3 };
 
 export function layout(input: string, m: Metrics, o: Options): Line[] {
-  return splitLines(parse(input)).map((raw) => {
+  return splitLines(substitute(parse(input), o.values ?? {})).map((raw) => {
     // "classic" and "none" keep hand-typed spaces, exactly as sent.
     const chars = o.mode === 'centric' ? trim(raw) : raw;
     const visible = trim(chars);

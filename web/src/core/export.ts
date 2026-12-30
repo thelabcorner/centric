@@ -48,11 +48,18 @@ export function miniMessage(lines: Line[]): string {
     .join('');
 }
 
-export function javaSnippet(input: string, target: number, chatWidth: number): string {
+export function javaSnippet(input: string, target: number, chatWidth: number, placeholders: string[] = []): string {
   const literal = JSON.stringify(input);
   const custom = target !== chatWidth / 2 || chatWidth !== 320;
   const centric = custom
     ? `Centric centric = Centric.builder()${chatWidth !== 320 ? `.chatWidth(${chatWidth})` : ''}${target !== chatWidth / 2 ? `.target(${target})` : ''}.build();\n`
     : '';
-  return `${centric}Component message = MiniMessage.miniMessage().deserialize(${literal});\nplayer.sendMessage(${custom ? 'centric.apply' : 'Centric.center'}(message));`;
+  const rules = [
+    ['%', 'PERCENT', 'setPlaceholders'],
+    ['{', 'BRACES', 'setBracketPlaceholders'],
+  ]
+    .filter(([open]) => placeholders.some((p) => p.startsWith(open)))
+    .map(([, pattern, method]) => `Placeholders.text(Placeholders.${pattern},\n        match -> PlaceholderAPI.${method}(player, match))`);
+  const declare = rules.length ? `// Resolved for the player who receives it.\nPlaceholders placeholders = ${rules[0]}${rules.slice(1).map((r) => `\n        .and(${r})`).join('')};\n` : '';
+  return `${centric}${declare}Component message = MiniMessage.miniMessage().deserialize(${literal});\nplayer.sendMessage(${custom ? 'centric.apply' : 'Centric.center'}(message${rules.length ? ', placeholders' : ''}));`;
 }
